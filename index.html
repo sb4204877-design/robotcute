@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>روبوت 3D | يظهر منه الربع</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(ellipse at 30% 40%, #0a0f1e 0%, #03060c 100%);
+      overflow-x: hidden;
+      overflow-y: hidden;
+      font-family: 'Cairo', sans-serif;
+      cursor: default;
+      position: relative;
+    }
+
+    /* حاوية الروبوت */
+    .robot-container {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.5));
+      transition: left 1.2s cubic-bezier(0.34, 1.2, 0.64, 1);
+      will-change: left;
+      left: -130px;
+      top: 50%;
+      transform: translateY(-50%) scale(0.65) rotate(12deg);
+    }
+
+    /* ========== الرأس ========== */
+    .head {
+      width: 180px;
+      height: 145px;
+      background: radial-gradient(ellipse at 35% 30%, 
+        #e8f0ff 0%, 
+        #b8cbe0 40%, 
+        #8aa3c2 100%);
+      border-radius: 60px 60px 55px 55px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 
+        0 30px 45px rgba(0, 0, 0, 0.5),
+        inset -10px -14px 22px rgba(0, 0, 0, 0.2),
+        inset 14px 18px 24px rgba(255, 255, 255, 0.7),
+        0 0 0 1.5px rgba(255, 255, 255, 0.3);
+      z-index: 20;
+      transform-style: preserve-3d;
+      transform: translateZ(12px);
+    }
+
+    .head::before {
+      content: '';
+      position: absolute;
+      top: 12px;
+      left: 28px;
+      width: 75px;
+      height: 40px;
+      background: radial-gradient(ellipse, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.3) 80%);
+      border-radius: 50%;
+      filter: blur(10px);
+      transform: rotate(-12deg);
+      opacity: 0.8;
+    }
+
+    .head::after {
+      content: '';
+      position: absolute;
+      bottom: 18px;
+      right: 22px;
+      width: 45px;
+      height: 25px;
+      background: radial-gradient(ellipse, rgba(255,255,255,0.6) 0%, transparent 70%);
+      border-radius: 50%;
+      filter: blur(8px);
+    }
+
+    /* الأذنان - ثابتتان */
+    .ear-module {
+      position: absolute;
+      top: 45px;
+      width: 32px;
+      height: 55px;
+      z-index: -1;
+    }
+
+    .ear-module.left {
+      left: -22px;
+      transform: rotate(-25deg);
+    }
+
+    .ear-module.right {
+      right: -22px;
+      transform: rotate(25deg);
+    }
+
+    .ear-sphere {
+      width: 32px;
+      height: 32px;
+      background: radial-gradient(circle at 35% 35%, #7ab3e8, #2c6bb0);
+      border-radius: 50%;
+      box-shadow: 
+        0 6px 12px rgba(0, 0, 0, 0.5),
+        inset 4px 4px 8px rgba(255, 255, 255, 0.5),
+        inset -2px -2px 4px rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+    }
+
+    .horn-pill {
+      width: 18px;
+      height: 42px;
+      background: linear-gradient(145deg, #5a9eff, #1e4d8a);
+      border-radius: 25px;
+      position: absolute;
+      top: -32px;
+      left: 7px;
+      box-shadow: 
+        0 5px 10px rgba(0, 0, 0, 0.4),
+        inset 2px 2px 5px rgba(255, 255, 255, 0.4),
+        inset -1px -1px 3px rgba(0, 0, 0, 0.3);
+    }
+
+    .ear-module.left .horn-pill {
+      transform: rotate(-25deg);
+    }
+    
+    .ear-module.right .horn-pill {
+      transform: rotate(25deg);
+    }
+
+    .screen {
+      width: 155px;
+      height: 108px;
+      background: #0a0c12;
+      border-radius: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      border: 1.5px solid #2a6f9f;
+      box-shadow: 
+        inset 0 0 35px rgba(0, 0, 0, 0.8),
+        0 0 15px rgba(0, 242, 255, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .screen::before {
+      content: '';
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: repeating-linear-gradient(
+        45deg,
+        rgba(0, 242, 255, 0.03) 0px,
+        rgba(0, 242, 255, 0.03) 2px,
+        transparent 2px,
+        transparent 8px
+      );
+      animation: scan 8s linear infinite;
+      border-radius: 38px;
+      pointer-events: none;
+    }
+
+    @keyframes scan {
+      0% { background-position: 0 0; }
+      100% { background-position: 50px 50px; }
+    }
+
+    .bracket {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border: 2px solid #0cf;
+      opacity: 0.9;
+      filter: drop-shadow(0 0 4px #0cf);
+      z-index: 2;
+    }
+
+    .tl { top: 12px; left: 12px; border-right: 0; border-bottom: 0; }
+    .tr { top: 12px; right: 12px; border-left: 0; border-bottom: 0; }
+    .bl { bottom: 12px; left: 12px; border-right: 0; border-top: 0; }
+    .br { bottom: 12px; right: 12px; border-left: 0; border-top: 0; }
+
+    /* ========== العيون ========== */
+    .eye {
+      width: 44px;
+      height: 32px;
+      position: relative;
+      transform: translateY(10px);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .eye::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: 5px solid #0cf;
+      border-color: #0cf transparent transparent transparent;
+      border-radius: 50%;
+      filter: drop-shadow(0 0 12px #0cf);
+      animation: blink 4s infinite;
+      transform: scaleX(0.85);
+    }
+
+    .eye::after {
+      content: '';
+      position: absolute;
+      bottom: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 7px;
+      height: 7px;
+      background: #0cf;
+      border-radius: 50%;
+      filter: blur(3px);
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes blink {
+      0%, 94%, 100% { opacity: 1; transform: scaleY(1) scaleX(0.85); }
+      97% { opacity: 0.3; transform: scaleY(0.05) scaleX(0.85); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.5; transform: translateX(-50%) scale(1); }
+      50% { opacity: 1; transform: translateX(-50%) scale(1.3); }
+    }
+
+    /* ========== الجسم ========== */
+    .body-group {
+      margin-top: -28px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .head-to-body-shadow {
+      position: absolute;
+      top: 0;
+      width: 110px;
+      height: 25px;
+      background: rgba(0, 0, 0, 0.5);
+      filter: blur(12px);
+      z-index: 15;
+      border-radius: 50%;
+    }
+
+    .vest-blue {
+      width: 145px;
+      height: 95px;
+      background: radial-gradient(ellipse at 30% 35%, 
+        #6ea8fe 0%, 
+        #2a6fcf 60%, 
+        #1a4a8a 100%);
+      border-radius: 55px 55px 40px 40px;
+      z-index: 10;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding-top: 18px;
+      box-shadow: 
+        0 15px 30px rgba(0, 0, 0, 0.5),
+        inset 8px 10px 16px rgba(255, 255, 255, 0.4),
+        inset -6px -8px 12px rgba(0, 0, 0, 0.3);
+      position: relative;
+    }
+
+    .reactor-core {
+      width: 45px;
+      height: 45px;
+      background: radial-gradient(circle, #ffffff, #aaffff);
+      border-radius: 50%;
+      box-shadow: 
+        0 0 25px #0cf,
+        0 0 45px #0cf,
+        inset 0 0 12px rgba(255, 255, 255, 0.9);
+      border: 3px solid #8cc9ff;
+      animation: reactorPulse 2s ease-in-out infinite;
+      position: relative;
+    }
+
+    .reactor-core::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 15px;
+      height: 15px;
+      background: #fff;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      filter: blur(4px);
+    }
+
+    @keyframes reactorPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 20px #0cf, 0 0 35px #0cf; }
+      50% { transform: scale(1.08); box-shadow: 0 0 40px #0cf, 0 0 60px #0cf; }
+    }
+
+    .belly-white {
+      width: 125px;
+      height: 125px;
+      background: radial-gradient(ellipse at 35% 35%, 
+        #f5f9ff 0%, 
+        #d0deef 60%, 
+        #b0c2da 100%);
+      border-radius: 50% 50% 55% 55% / 45% 45% 55% 55%;
+      margin-top: -65px;
+      z-index: 5;
+      box-shadow: 
+        0 22px 38px rgba(0, 0, 0, 0.4),
+        inset -10px -12px 20px rgba(0, 0, 0, 0.1),
+        inset 10px 12px 20px rgba(255, 255, 255, 0.7);
+    }
+
+    /* ========== الأذرع ========== */
+    .arm {
+      position: absolute;
+      width: 55px;
+      height: 105px;
+      z-index: 12;
+      transform-origin: top center;
+      filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.3));
+      transition: transform 0.2s cubic-bezier(0.34, 1.2, 0.64, 1);
+    }
+
+    .arm.waving {
+      left: -44px;
+      top: 25px;
+    }
+
+    .arm.idle {
+      right: -44px;
+      top: 25px;
+    }
+
+    .shoulder-blue {
+      width: 100%;
+      height: 60%;
+      background: radial-gradient(ellipse at 35% 30%, #5a9eff, #2a6fcf);
+      border-radius: 55% 55% 45% 45%;
+      box-shadow: 
+        0 12px 20px rgba(0, 0, 0, 0.4),
+        inset 5px 6px 10px rgba(255, 255, 255, 0.5),
+        inset -3px -3px 6px rgba(0, 0, 0, 0.2);
+      position: relative;
+    }
+
+    .shoulder-blue::before {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 70%;
+      height: 12px;
+      background: radial-gradient(ellipse, #4a8ae0, #2a6fcf);
+      border-radius: 50%;
+      filter: blur(3px);
+    }
+
+    .forearm-white {
+      width: 75%;
+      height: 45%;
+      background: radial-gradient(ellipse, #f0f5ff, #c8d8f0);
+      border-radius: 35% 35% 50% 50%;
+      margin: -8px auto 0;
+      box-shadow: 
+        0 10px 18px rgba(0, 0, 0, 0.3),
+        inset 3px 3px 8px rgba(255, 255, 255, 0.7);
+      position: relative;
+      transform: perspective(200px) rotateX(5deg);
+    }
+
+    .forearm-white::before {
+      content: '';
+      position: absolute;
+      top: -5px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 80%;
+      height: 10px;
+      background: radial-gradient(ellipse, #d0e0f5, #b0c4e0);
+      border-radius: 50%;
+    }
+
+    .forearm-white::after {
+      content: '';
+      display: block;
+      width: 80%;
+      height: 16px;
+      background: linear-gradient(145deg, #c0d4f0, #9ab0cc);
+      border-radius: 20px;
+      margin: 12px auto 0;
+      box-shadow: inset 0 2px 5px rgba(0,0,0,0.2);
+      transform: perspective(100px) rotateX(3deg);
+    }
+
+    .ground-shadow {
+      width: 180px;
+      height: 30px;
+      background: radial-gradient(ellipse, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0.2) 70%);
+      border-radius: 50%;
+      filter: blur(16px);
+      margin-top: 35px;
+    }
+
+    .tech-particles {
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      top: 0;
+      left: 0;
+    }
+
+    .particle {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      background: #0cf;
+      border-radius: 50%;
+      opacity: 0;
+      animation: particleFloat 4s infinite;
+    }
+
+    @keyframes particleFloat {
+      0% { opacity: 0; transform: translateY(0) scale(0); }
+      20% { opacity: 0.8; }
+      80% { opacity: 0.4; }
+      100% { opacity: 0; transform: translateY(-80px) scale(1.5); }
+    }
+
+    .tech-label {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: rgba(0, 242, 255, 0.7);
+      font-family: 'Cairo', monospace;
+      font-size: 11px;
+      letter-spacing: 2px;
+      background: rgba(0, 0, 0, 0.5);
+      padding: 5px 14px;
+      border-radius: 25px;
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(0, 242, 255, 0.3);
+      pointer-events: none;
+      white-space: nowrap;
+      z-index: 100;
+    }
+
+    /* تأثير الطفو بعد الاستقرار */
+    @keyframes floatAfter {
+      0%, 100% { transform: translateY(-50%) scale(0.65) translateY(0px); }
+      50% { transform: translateY(-50%) scale(0.65) translateY(-20px); }
+    }
+
+    .robot-container.float-active {
+      animation: floatAfter 3s ease-in-out infinite;
+      left: 50% !important;
+      transform: translateY(-50%) scale(0.65) rotate(0deg) !important;
+    }
+
+    @media (max-width: 600px) {
+      .robot-container { transform: translateY(-50%) scale(0.55); }
+      .tech-label { font-size: 9px; bottom: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="robot-container" id="robot">
+    <div class="head">
+      <div class="ear-module left">
+        <div class="ear-sphere"></div>
+        <div class="horn-pill"></div>
+      </div>
+      <div class="ear-module right">
+        <div class="ear-sphere"></div>
+        <div class="horn-pill"></div>
+      </div>
+      <div class="screen">
+        <div class="bracket tl"></div>
+        <div class="bracket tr"></div>
+        <div class="bracket bl"></div>
+        <div class="bracket br"></div>
+        <div class="eye"></div>
+        <div class="eye"></div>
+      </div>
+    </div>
+
+    <div class="body-group">
+      <div class="head-to-body-shadow"></div>
+
+      <div class="arm waving" id="rightArm">
+        <div class="shoulder-blue"></div>
+        <div class="forearm-white"></div>
+      </div>
+
+      <div class="arm idle" id="leftArm">
+        <div class="shoulder-blue"></div>
+        <div class="forearm-white"></div>
+      </div>
+
+      <div class="vest-blue">
+        <div class="reactor-core"></div>
+      </div>
+
+      <div class="belly-white"></div>
+    </div>
+
+    <div class="ground-shadow"></div>
+  </div>
+
+  <div class="tech-particles" id="particles"></div>
+  <div class="tech-label">🤵 يظهر منه الربع فقط... 🤵</div>
+
+  <script>
+    function createParticles() {
+      const container = document.getElementById('particles');
+      const particleCount = 30;
+      
+      for (let i = 0; i < particleCount; i++) {
+        const particle = document.createElement('div');
+        particle.classList.add('particle');
+        
+        const size = Math.random() * 3 + 1.5;
+        const posX = Math.random() * 100;
+        const posY = Math.random() * 100;
+        const delay = Math.random() * 5;
+        const duration = Math.random() * 3 + 2;
+        
+        particle.style.width = `${size}px`;
+        particle.style.height = `${size}px`;
+        particle.style.left = `${posX}%`;
+        particle.style.top = `${posY}%`;
+        particle.style.animationDelay = `${delay}s`;
+        particle.style.animationDuration = `${duration}s`;
+        particle.style.background = `radial-gradient(circle, #0cf, ${Math.random() > 0.5 ? '#5a9eff' : '#aaffff'})`;
+        particle.style.boxShadow = `0 0 ${size * 2}px #0cf`;
+        
+        container.appendChild(particle);
+      }
+    }
+    
+    createParticles();
+
+    const robot = document.getElementById('robot');
+    const rightArm = document.getElementById('rightArm');
+    const leftArm = document.getElementById('leftArm');
+    const label = document.querySelector('.tech-label');
+    
+    // ========== تسلسل الحركات ==========
+    // المرحلة 1: الروبوت مختبئ خلف حافة الشاشة - يظهر منه الربع تقريباً
+    // يظهر الرأس جزئياً + اليد اليمنى
+    robot.style.left = '-100px';
+    robot.style.top = '50%';
+    robot.style.transform = 'translateY(-50%) scale(0.65) rotate(12deg)';
+    
+    // اليد اليمنى تمسك بالحافة
+    rightArm.style.transform = 'rotate(95deg)';
+    leftArm.style.transform = 'rotate(-10deg)';
+    
+    // بعد ثانيتين - يبدأ بالخروج
+    setTimeout(() => {
+      label.textContent = '🚶 يخرج من مخبئه... 🚶';
+      
+      // يتحرك إلى منتصف الشاشة
+      robot.style.left = '50%';
+      robot.style.transform = 'translateY(-50%) scale(0.65) rotate(0deg)';
+      robot.style.transition = 'left 1.2s cubic-bezier(0.34, 1.2, 0.64, 1), transform 0.8s ease-out';
+      
+      // إعادة اليدين للوضع الطبيعي أثناء الخروج
+      setTimeout(() => {
+        rightArm.style.transform = 'rotate(15deg)';
+        leftArm.style.transform = 'rotate(-20deg)';
+      }, 600);
+      
+    }, 2000);
+    
+    // بعد الوصول إلى المنتصف (3.2 ثانية من البداية) - يلوح بيده لمدة ثانية واحدة فقط
+    setTimeout(() => {
+      label.textContent = '👋 مرحباً! يلوح بيده 👋';
+      
+      // حركة اليد السريعة (لمدة ثانية واحدة فقط - 6 حركات)
+      let waveCount = 0;
+      const waveInterval = setInterval(() => {
+        if (waveCount < 6) {
+          if (waveCount % 2 === 0) {
+            rightArm.style.transform = 'rotate(110deg)';
+            leftArm.style.transform = 'rotate(-100deg)';
+          } else {
+            rightArm.style.transform = 'rotate(15deg)';
+            leftArm.style.transform = 'rotate(-20deg)';
+          }
+          waveCount++;
+        } else {
+          clearInterval(waveInterval);
+          // بعد انتهاء التحية، تعود اليدين للوضع الطبيعي
+          rightArm.style.transform = 'rotate(15deg)';
+          leftArm.style.transform = 'rotate(-20deg)';
+          
+          // المرحلة النهائية: يبقى عائماً
+          label.textContent = '✨ روبوت عائم ✨';
+          robot.classList.add('float-active');
+        }
+      }, 170);
+      
+    }, 3200);
+    
+    // تأثير نقر على العيون
+    const eyes = document.querySelectorAll('.eye');
+    eyes.forEach(eye => {
+      eye.addEventListener('click', function() {
+        this.style.transform = 'translateY(10px) scale(1.05)';
+        setTimeout(() => {
+          this.style.transform = 'translateY(10px) scale(1)';
+        }, 200);
+      });
+    });
+  </script>
+</body>
+</html>
