@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>روبوت 3D | يظهر منه الربع</title>
+  <title>روبوت 3D | يتوقف في وسط الشاشة</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
 
@@ -36,7 +36,7 @@
       filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.5));
       transition: left 1.2s cubic-bezier(0.34, 1.2, 0.64, 1);
       will-change: left;
-      left: -130px;
+      left: -100px;
       top: 50%;
       transform: translateY(-50%) scale(0.65) rotate(12deg);
     }
@@ -472,7 +472,7 @@
       z-index: 100;
     }
 
-    /* تأثير الطفو بعد الاستقرار */
+    /* تأثير الطفو بعد الاستقرار - في وسط الشاشة */
     @keyframes floatAfter {
       0%, 100% { transform: translateY(-50%) scale(0.65) translateY(0px); }
       50% { transform: translateY(-50%) scale(0.65) translateY(-20px); }
@@ -480,8 +480,6 @@
 
     .robot-container.float-active {
       animation: floatAfter 3s ease-in-out infinite;
-      left: 50% !important;
-      transform: translateY(-50%) scale(0.65) rotate(0deg) !important;
     }
 
     @media (max-width: 600px) {
@@ -572,9 +570,16 @@
     const leftArm = document.getElementById('leftArm');
     const label = document.querySelector('.tech-label');
     
+    // حساب منتصف الشاشة الحقيقي (بالنسبة لعرض الروبوت)
+    function getCenterPosition() {
+      const robotWidth = 180; // عرض الرأس تقريباً
+      const scale = 0.65;
+      const actualWidth = robotWidth * scale;
+      return (window.innerWidth / 2) - (actualWidth / 2);
+    }
+    
     // ========== تسلسل الحركات ==========
     // المرحلة 1: الروبوت مختبئ خلف حافة الشاشة - يظهر منه الربع تقريباً
-    // يظهر الرأس جزئياً + اليد اليمنى
     robot.style.left = '-100px';
     robot.style.top = '50%';
     robot.style.transform = 'translateY(-50%) scale(0.65) rotate(12deg)';
@@ -583,12 +588,15 @@
     rightArm.style.transform = 'rotate(95deg)';
     leftArm.style.transform = 'rotate(-10deg)';
     
-    // بعد ثانيتين - يبدأ بالخروج
+    // بعد ثانيتين - يبدأ بالخروج إلى وسط الشاشة الحقيقي
     setTimeout(() => {
       label.textContent = '🚶 يخرج من مخبئه... 🚶';
       
-      // يتحرك إلى منتصف الشاشة
-      robot.style.left = '50%';
+      // حساب منتصف الشاشة الحقيقي
+      const centerX = getCenterPosition();
+      
+      // يتحرك إلى منتصف الشاشة الحقيقي
+      robot.style.left = centerX + 'px';
       robot.style.transform = 'translateY(-50%) scale(0.65) rotate(0deg)';
       robot.style.transition = 'left 1.2s cubic-bezier(0.34, 1.2, 0.64, 1), transform 0.8s ease-out';
       
@@ -622,13 +630,21 @@
           rightArm.style.transform = 'rotate(15deg)';
           leftArm.style.transform = 'rotate(-20deg)';
           
-          // المرحلة النهائية: يبقى عائماً
-          label.textContent = '✨ روبوت عائم ✨';
+          // المرحلة النهائية: يبقى عائماً في وسط الشاشة
+          label.textContent = '✨ روبوت عائم في الوسط ✨';
           robot.classList.add('float-active');
         }
       }, 170);
       
     }, 3200);
+    
+    // تحديث موقع المنتصف عند تغيير حجم الشاشة (إذا كان في وضع الطفو)
+    window.addEventListener('resize', () => {
+      if (robot.classList.contains('float-active')) {
+        const centerX = getCenterPosition();
+        robot.style.left = centerX + 'px';
+      }
+    });
     
     // تأثير نقر على العيون
     const eyes = document.querySelectorAll('.eye');
