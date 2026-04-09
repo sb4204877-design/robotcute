@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>روبوت 3D | يتوقف في وسط الشاشة</title>
+  <title>روبوت 3D | يتوقف في وسط الشاشة بالضبط</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
 
@@ -472,7 +472,7 @@
       z-index: 100;
     }
 
-    /* تأثير الطفو بعد الاستقرار - في وسط الشاشة */
+    /* تأثير الطفو بعد الاستقرار */
     @keyframes floatAfter {
       0%, 100% { transform: translateY(-50%) scale(0.65) translateY(0px); }
       50% { transform: translateY(-50%) scale(0.65) translateY(-20px); }
@@ -570,16 +570,17 @@
     const leftArm = document.getElementById('leftArm');
     const label = document.querySelector('.tech-label');
     
-    // حساب منتصف الشاشة الحقيقي (بالنسبة لعرض الروبوت)
+    // حساب منتصف الشاشة الحقيقي بدقة
     function getCenterPosition() {
-      const robotWidth = 180; // عرض الرأس تقريباً
+      // العرض الكلي للروبوت (مع الأذنين والأذرع)
+      const robotTotalWidth = 280; // عرض الرأس 180 + الأذنين 32*2 + مسافة
       const scale = 0.65;
-      const actualWidth = robotWidth * scale;
+      const actualWidth = robotTotalWidth * scale;
       return (window.innerWidth / 2) - (actualWidth / 2);
     }
     
     // ========== تسلسل الحركات ==========
-    // المرحلة 1: الروبوت مختبئ خلف حافة الشاشة - يظهر منه الربع تقريباً
+    // المرحلة 1: الروبوت مختبئ خلف حافة الشاشة
     robot.style.left = '-100px';
     robot.style.top = '50%';
     robot.style.transform = 'translateY(-50%) scale(0.65) rotate(12deg)';
@@ -608,11 +609,11 @@
       
     }, 2000);
     
-    // بعد الوصول إلى المنتصف (3.2 ثانية من البداية) - يلوح بيده لمدة ثانية واحدة فقط
+    // بعد الوصول إلى المنتصف (3.2 ثانية من البداية) - يلوح بيده لمدة ثانية واحدة
     setTimeout(() => {
       label.textContent = '👋 مرحباً! يلوح بيده 👋';
       
-      // حركة اليد السريعة (لمدة ثانية واحدة فقط - 6 حركات)
+      // حركة اليد السريعة (لمدة ثانية واحدة - 6 حركات)
       let waveCount = 0;
       const waveInterval = setInterval(() => {
         if (waveCount < 6) {
@@ -638,7 +639,7 @@
       
     }, 3200);
     
-    // تحديث موقع المنتصف عند تغيير حجم الشاشة (إذا كان في وضع الطفو)
+    // تحديث موقع المنتصف عند تغيير حجم الشاشة
     window.addEventListener('resize', () => {
       if (robot.classList.contains('float-active')) {
         const centerX = getCenterPosition();
